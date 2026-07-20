@@ -1,0 +1,49 @@
+{% extends 'billing/base.html' %}
+{% block title %}Pagar con PayPal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-paypal"></i> Pagar con PayPal</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>Resumen de la Factura</h5>
+                    <p><strong>Factura #:</strong> {{ invoice.id }}</p>
+                    <p><strong>Cliente:</strong> {{ invoice.customer.full_name }}</p>
+                    <p><strong>Total:</strong> ${{ invoice.total }}</p>
+                    <p><strong>Saldo Pendiente:</strong> ${{ invoice.saldo }}</p>
+                </div>
+
+                <div class="text-center py-4">
+                    <i class="bi bi-paypal" style="font-size: 48px; color: #0070BA;"></i>
+                    <h3 class="mt-3">Pago Seguro con PayPal</h3>
+                    <p class="text-muted">Serás redirigido a PayPal para completar tu pago de forma segura.</p>
+                    
+                    <div class="mt-4">
+                        <form method="post" action="{% url 'paypal_integration:checkout' invoice.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-lg" style="background: #0070BA; border-color: #0070BA;">
+                                <i class="bi bi-paypal"></i> Pagar con PayPal
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <a href="{% url 'billing:invoice_detail' invoice.id %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                    </div>
+                </div>
+
+                <div class="text-muted small mt-4">
+                    <p><i class="bi bi-shield-lock"></i> Tus datos están seguros. No compartimos tu información con terceros.</p>
+                    <p><i class="bi bi-clock"></i> Tiempo estimado de procesamiento: 1-2 minutos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

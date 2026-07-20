@@ -1,0 +1,132 @@
+{% extends 'billing/base.html' %}
+{% block title %}Detalles del Producto{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ product.name }}</h2>
+        <p class="text-muted mb-0">Detalles del producto y vista completa del registro</p>
+    </div>
+    <a href="{% url 'billing:product_list' %}" class="btn btn-outline-secondary">← Volver a la lista</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="ratio ratio-1x1">
+                <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/640x640.png?text=Product+Image{% endif %}"
+                     class="card-img-top object-fit-cover"
+                     alt="Product image">
+            </div>
+
+            <div class="card-body">
+                <h5 class="card-title">Vista general</h5>
+                <p class="card-text text-muted">
+                    Esta área representa la imagen del producto y es ideal para vistas previas de la marca o el catálogo.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-primary">{{ product.brand.name }}</span>
+                    <span class="badge bg-secondary">{{ product.group.name }}</span>
+
+                    {% if product.is_active %}
+                        <span class="badge bg-success">Activo</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactivo</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h4 class="mb-4">Registro completo del producto</h4>
+
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded-3 p-3 h-100">
+                            <h6 class="text-uppercase text-muted mb-2">Precio</h6>
+                            <p class="fs-4 fw-semibold mb-0">${{ product.unit_price }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded-3 p-3 h-100">
+                            <h6 class="text-uppercase text-muted mb-2">Stock</h6>
+                            <p class="fs-4 fw-semibold mb-0">{{ product.stock }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-sm-6 mb-3">
+                        <strong>Marca</strong>
+                        <p class="mb-0">{{ product.brand.name }}</p>
+                    </div>
+
+                    <div class="col-sm-6 mb-3">
+                        <strong>Grupo</strong>
+                        <p class="mb-0">{{ product.group.name }}</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-sm-6 mb-3">
+                        <strong>Estado</strong>
+                        <p class="mb-0">
+                            {% if product.is_active %}
+                                Activo
+                            {% else %}
+                                Inactivo
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="col-sm-6 mb-3">
+                        <strong>Proveedores</strong>
+                        <p class="mb-0">
+                            {% for supplier in product.suppliers.all %}
+                                <span class="badge bg-info text-dark">{{ supplier.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">No hay proveedores asignados</span>
+                            {% endfor %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <strong>Descripción</strong>
+                    <p class="text-muted mb-0">
+                        {{ product.description|default:"No description available." }}
+                    </p>
+                </div>
+
+                <div class="row gx-3 gy-3">
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3">
+                            <small class="text-uppercase text-muted">Creado</small>
+                            <p class="mb-0">{{ product.created_at|date:"F j, Y \\a\\t g:i A" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-light rounded-3 p-3">
+                            <small class="text-uppercase text-muted">Última actualización</small>
+                            <p class="mb-0">{{ product.updated_at|date:"F j, Y \\a\\t g:i A" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card-footer bg-white border-0 text-end">
+                <a href="{% url 'billing:product_update' product.pk %}" class="btn btn-warning">
+                    Editar producto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

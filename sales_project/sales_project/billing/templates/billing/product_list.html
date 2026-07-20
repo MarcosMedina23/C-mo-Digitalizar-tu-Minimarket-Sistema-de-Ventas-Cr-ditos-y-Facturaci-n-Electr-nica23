@@ -1,0 +1,381 @@
+{% extends 'billing/base.html' %}
+{% block title %}Productos - MINIMARKET MURCIÉLAGO S.A.{% endblock %}
+{% block content %}
+<h2>Productos</h2>
+
+<!-- Search/Filter Form -->
+<div class="card mb-3">
+    <div class="card-header" style="background: #1a237e; color: #fff;">
+        <h5 class="mb-0" style="color: #fff;"><i class="bi bi-funnel me-2"></i>Filtros</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <!-- Name -->
+            <div class="col-md-4">
+                <label for="name" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="name" name="name" placeholder="Nombre del producto" value="{{ name }}">
+            </div>
+            
+            <!-- Description -->
+            <div class="col-md-4">
+                <label for="description" class="form-label">Descripción</label>
+                <input type="text" class="form-control" id="description" name="description" placeholder="Descripción del producto" value="{{ description }}">
+            </div>
+            
+            <!-- Brand (Select) -->
+            <div class="col-md-4">
+                <label for="brand" class="form-label">Marca</label>
+                <select class="form-select" id="brand" name="brand">
+                    <option value="">-- Todas las Marcas --</option>
+                    {% for b in brands %}
+                    <option value="{{ b.id }}" {% if brand == b.id|stringformat:'s' %}selected{% endif %}>{{ b.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Group (Select) -->
+            <div class="col-md-4">
+                <label for="group" class="form-label">Grupo</label>
+                <select class="form-select" id="group" name="group">
+                    <option value="">-- Todos los Grupos --</option>
+                    {% for g in groups %}
+                    <option value="{{ g.id }}" {% if group == g.id|stringformat:'s' %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Supplier (Select) -->
+            <div class="col-md-4">
+                <label for="supplier" class="form-label">Proveedor</label>
+                <select class="form-select" id="supplier" name="supplier">
+                    <option value="">-- Todos los Proveedores --</option>
+                    {% for s in suppliers %}
+                    <option value="{{ s.id }}" {% if supplier == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Price Range -->
+            <div class="col-md-2">
+                <label for="min_price" class="form-label">Precio Mínimo</label>
+                <input type="number" class="form-control" id="min_price" name="min_price" placeholder="0.00" step="0.01" value="{{ min_price }}">
+            </div>
+            
+            <div class="col-md-2">
+                <label for="max_price" class="form-label">Precio Máximo</label>
+                <input type="number" class="form-control" id="max_price" name="max_price" placeholder="9999.99" step="0.01" value="{{ max_price }}">
+            </div>
+            
+            <!-- Stock Range -->
+            <div class="col-md-2">
+                <label for="min_stock" class="form-label">Stock Mínimo</label>
+                <input type="number" class="form-control" id="min_stock" name="min_stock" placeholder="0" value="{{ min_stock }}">
+            </div>
+            
+            <div class="col-md-2">
+                <label for="max_stock" class="form-label">Stock Máximo</label>
+                <input type="number" class="form-control" id="max_stock" name="max_stock" placeholder="9999" value="{{ max_stock }}">
+            </div>
+            
+            <!-- Status (Select) -->
+            <div class="col-md-4">
+                <label for="is_active" class="form-label">Estado</label>
+                <select class="form-select" id="is_active" name="is_active">
+                    <option value="">-- Todos --</option>
+                    <option value="true" {% if is_active == 'true' %}selected{% endif %}>Activo</option>
+                    <option value="false" {% if is_active == 'false' %}selected{% endif %}>Inactivo</option>
+                </select>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
+                <a href="{% url 'billing:product_list' %}" class="btn btn-secondary"><i class="bi bi-arrow-counterclockwise me-1"></i>Limpiar Filtros</a>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#exportModal" data-format="pdf"><i class="bi bi-file-pdf me-1"></i>Export PDF</button>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#exportModal" data-format="excel"><i class="bi bi-file-excel me-1"></i>Export Excel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Create Button -->
+<a href="{% url 'billing:product_create' %}" class="btn btn-primary mb-3">
+    <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+</a>
+
+<!-- Results Info -->
+{% if name or description or brand or group or supplier or min_price or max_price or min_stock or max_stock or is_active %}
+<p class="text-muted">Filtros activos: <strong>{{ page_obj.paginator.count }} resultados</strong></p>
+{% endif %}
+
+<!-- Products Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead style="background: #1a237e; color: #fff;">
+                    <tr>
+                        <th>Foto</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Grupo</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Proveedores</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" alt="{{ item.name }}" style="width:50px;height:50px;object-fit:cover;border-radius:6px;">
+                            {% else %}
+                                <span class="text-muted" style="font-size:.75rem;">Sin foto</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td>{{ item.brand.name }}</td>
+                        <td>{{ item.group.name }}</td>
+                        <td>${{ item.unit_price }}</td>
+                        <td>
+                            {% if item.stock <= 5 and item.stock > 0 %}
+                                <span class="badge bg-warning">{{ item.stock }}</span>
+                            {% elif item.stock == 0 %}
+                                <span class="badge bg-danger">{{ item.stock }}</span>
+                            {% else %}
+                                {{ item.stock }}
+                            {% endif %}
+                        </td>
+                        <td>{% for s in item.suppliers.all %}<span class="badge bg-secondary">{{ s.name }}</span> {% empty %}<span class="text-muted">None</span>{% endfor %}</td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <a href="{% url 'billing:product_detail' item.pk %}" class="btn btn-sm btn-primary">Ver</a>
+                                <a href="{% url 'billing:product_update' item.pk %}" class="btn btn-sm btn-warning">Editar</a>
+                                <a href="{% url 'billing:product_delete' item.pk %}" class="btn btn-sm btn-danger">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">Producto no encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if name %}&name={{ name }}{% endif %}{% if description %}&description={{ description }}{% endif %}{% if brand %}&brand={{ brand }}{% endif %}{% if group %}&group={{ group }}{% endif %}{% if supplier %}&supplier={{ supplier }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if min_stock %}&min_stock={{ min_stock }}{% endif %}{% if max_stock %}&max_stock={{ max_stock }}{% endif %}{% if is_active %}&is_active={{ is_active }}{% endif %}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if name %}&name={{ name }}{% endif %}{% if description %}&description={{ description }}{% endif %}{% if brand %}&brand={{ brand }}{% endif %}{% if group %}&group={{ group }}{% endif %}{% if supplier %}&supplier={{ supplier }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if min_stock %}&min_stock={{ min_stock }}{% endif %}{% if max_stock %}&max_stock={{ max_stock }}{% endif %}{% if is_active %}&is_active={{ is_active }}{% endif %}">Previous</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">First</span></li>
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if name %}&name={{ name }}{% endif %}{% if description %}&description={{ description }}{% endif %}{% if brand %}&brand={{ brand }}{% endif %}{% if group %}&group={{ group }}{% endif %}{% if supplier %}&supplier={{ supplier }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if min_stock %}&min_stock={{ min_stock }}{% endif %}{% if max_stock %}&max_stock={{ max_stock }}{% endif %}{% if is_active %}&is_active={{ is_active }}{% endif %}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if name %}&name={{ name }}{% endif %}{% if description %}&description={{ description }}{% endif %}{% if brand %}&brand={{ brand }}{% endif %}{% if group %}&group={{ group }}{% endif %}{% if supplier %}&supplier={{ supplier }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if min_stock %}&min_stock={{ min_stock }}{% endif %}{% if max_stock %}&max_stock={{ max_stock }}{% endif %}{% if is_active %}&is_active={{ is_active }}{% endif %}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if name %}&name={{ name }}{% endif %}{% if description %}&description={{ description }}{% endif %}{% if brand %}&brand={{ brand }}{% endif %}{% if group %}&group={{ group }}{% endif %}{% if supplier %}&supplier={{ supplier }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}{% if min_stock %}&min_stock={{ min_stock }}{% endif %}{% if max_stock %}&max_stock={{ max_stock }}{% endif %}{% if is_active %}&is_active={{ is_active }}{% endif %}">Last</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+            <li class="page-item disabled"><span class="page-link">Last</span></li>
+        {% endif %}
+    </ul>
+</nav>
+<div class="text-center text-muted">
+    <small>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} productos en total)</small>
+</div>
+{% endif %}
+
+<!-- ===================== MODAL DE EXPORTACIÓN ===================== -->
+<style>
+  .exp-modal-overlay .modal-dialog { max-width: 580px; }
+  .exp-field-card {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border-radius: 12px;
+    border: 1.5px solid #1a237e; background: #e8eaf6;
+    cursor: pointer; user-select: none; transition: all .15s;
+  }
+  .exp-field-card.unselected { border-color: #e5e7eb; background: #f9fafb; }
+  .exp-field-card .exp-icon { color: #1a237e; font-size: 1.1rem; }
+  .exp-field-card .exp-label { font-weight: 600; color: #1a1a2e; font-size: .88rem; }
+  .exp-field-card .exp-check {
+    width: 20px; height: 20px; background: #1a237e; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .exp-field-card .exp-check i { color: white; font-size: .65rem; }
+  .exp-field-card.unselected .exp-icon { color: #9ca3af; }
+  .exp-field-card.unselected .exp-label { color: #6b7280; }
+  .exp-field-card.unselected .exp-check { background: #d1d5db; }
+
+  .exp-tool-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 14px; border: 1px solid #d1d5db;
+    border-radius: 8px; background: white; color: #374151;
+    font-size: .82rem; cursor: pointer; line-height: 1.4;
+  }
+  .exp-tool-btn:hover { background: #f3f4f6; }
+
+  .exp-cancel-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border: 1px solid #9ca3af;
+    border-radius: 10px; background: white; color: #374151;
+    font-size: .9rem; cursor: pointer;
+  }
+  .exp-cancel-btn:hover { background: #f3f4f6; }
+
+  .exp-submit-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 20px; border: none; border-radius: 10px;
+    color: white; font-weight: 600; font-size: .9rem;
+    cursor: pointer;
+  }
+</style>
+
+<div class="modal fade exp-modal-overlay" id="exportModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0" style="border-radius:18px; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.22);">
+
+      <div id="expHeader" style="background:#1a237e; padding:18px 28px; display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i id="expHeaderIcon" class="bi bi-file-pdf-fill" style="color:white; font-size:1.35rem;"></i>
+          <span id="expHeaderTitle" style="color:white; font-weight:700; font-size:1.1rem;">Exportar a PDF</span>
+        </div>
+        <button type="button" data-bs-dismiss="modal" style="background:none; border:none; color:white; font-size:1.15rem; cursor:pointer; opacity:.85; padding:2px 4px;">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div style="padding:24px 28px 12px;">
+        <div style="display:flex; align-items:flex-start; gap:8px; margin-bottom:20px;">
+          <i class="bi bi-info-circle-fill" style="color:#1a237e; font-size:1rem; margin-top:2px; flex-shrink:0;"></i>
+          <span style="color:#4b5563; font-size:.9rem; line-height:1.5;">Elige los campos que quieres que aparezcan en el documento:</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          {% for key, label in export_field_choices %}
+          <div class="exp-field-card" data-field="{{ key }}">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="bi bi-{% if key == 'name' %}tag-fill{% elif key == 'description' %}file-text{% elif key == 'brand' %}award-fill{% elif key == 'group' %}folder-fill{% elif key == 'unit_price' %}currency-dollar{% elif key == 'stock' %}boxes{% elif key == 'is_active' %}toggle-on{% endif %} exp-icon"></i>
+              <span class="exp-label">{{ label }}</span>
+            </div>
+            <div class="exp-check"><i class="bi bi-check"></i></div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; padding-top:16px; border-top:1px solid #f3f4f6;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="exp-tool-btn" id="expSelectAll"><i class="bi bi-check2-all"></i> Todos</button>
+            <button type="button" class="exp-tool-btn" id="expSelectNone"><i class="bi bi-x-lg" style="font-size:.8rem;"></i> Ninguno</button>
+          </div>
+          <span id="expCount" style="color:#6b7280; font-size:.85rem;"></span>
+        </div>
+      </div>
+
+      <div style="padding:12px 28px 22px; display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="exp-cancel-btn" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+        <button type="button" class="exp-submit-btn" id="expDoExport" style="background:#1a237e; box-shadow:0 2px 10px rgba(26,35,126,.35);">
+          <i class="bi bi-file-pdf-fill" id="expSubmitIcon"></i>
+          <span id="expSubmitText">Exportar PDF</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  function setCardSelected(card, sel) {
+    if (sel) { card.classList.remove('unselected'); }
+    else { card.classList.add('unselected'); }
+  }
+
+  function updateCount() {
+    const n = document.querySelectorAll('.exp-field-card:not(.unselected)').length;
+    document.getElementById('expCount').textContent = n + ' seleccionado' + (n !== 1 ? 's' : '');
+  }
+
+  document.querySelectorAll('.exp-field-card').forEach(function (card) {
+    setCardSelected(card, true);
+    card.addEventListener('click', function () {
+      const isSelected = !this.classList.contains('unselected');
+      setCardSelected(this, !isSelected);
+      updateCount();
+    });
+  });
+  updateCount();
+
+  document.getElementById('expSelectAll').addEventListener('click', function () {
+    document.querySelectorAll('.exp-field-card').forEach(c => setCardSelected(c, true));
+    updateCount();
+  });
+  document.getElementById('expSelectNone').addEventListener('click', function () {
+    document.querySelectorAll('.exp-field-card').forEach(c => setCardSelected(c, false));
+    updateCount();
+  });
+
+  let exportFormat = 'pdf';
+
+  document.getElementById('exportModal').addEventListener('show.bs.modal', function (e) {
+    exportFormat = (e.relatedTarget && e.relatedTarget.dataset.format) || 'pdf';
+    const isPdf = exportFormat === 'pdf';
+    const COLOR  = isPdf ? '#1a237e' : '#16a34a';
+    const SHADOW = isPdf ? 'rgba(26,35,126,.35)' : 'rgba(22,163,74,.35)';
+
+    document.getElementById('expHeader').style.background = COLOR;
+    document.getElementById('expHeaderIcon').className = 'bi ' + (isPdf ? 'bi-file-pdf-fill' : 'bi-file-earmark-excel-fill');
+    document.getElementById('expHeaderTitle').textContent = isPdf ? 'Exportar a PDF' : 'Exportar a Excel';
+    document.getElementById('expSubmitIcon').className = 'bi ' + (isPdf ? 'bi-file-pdf-fill' : 'bi-file-earmark-excel-fill');
+    document.getElementById('expSubmitText').textContent = isPdf ? 'Exportar PDF' : 'Exportar Excel';
+    const btn = document.getElementById('expDoExport');
+    btn.style.background = COLOR;
+    btn.style.boxShadow = '0 2px 10px ' + SHADOW;
+    updateCount();
+  });
+
+  function currentFilters() {
+    const p = new URLSearchParams(window.location.search);
+    p.delete('export'); p.delete('cols'); p.delete('page');
+    return p.toString();
+  }
+
+  document.getElementById('expDoExport').addEventListener('click', function () {
+    const cols = Array.from(document.querySelectorAll('.exp-field-card:not(.unselected)')).map(c => c.dataset.field);
+    if (cols.length === 0) {
+      alert('Selecciona al menos una columna para exportar.');
+      return;
+    }
+    const filters = currentFilters();
+    let url = '?export=' + exportFormat + '&cols=' + encodeURIComponent(cols.join(','));
+    if (filters) url += '&' + filters;
+    window.location.href = url;
+  });
+})();
+</script>
+
+{% endblock %}

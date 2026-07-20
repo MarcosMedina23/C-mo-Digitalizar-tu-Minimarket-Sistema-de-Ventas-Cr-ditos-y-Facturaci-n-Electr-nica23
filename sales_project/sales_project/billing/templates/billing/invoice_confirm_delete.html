@@ -1,0 +1,82 @@
+{% extends 'billing/base.html' %}
+{% block title %}Eliminar Factura{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header {% if tiene_cuotas %}bg-warning{% else %}bg-danger{% endif %} text-white">
+                <h4 class="mb-0">
+                    {% if tiene_cuotas %}
+                    <i class="bi bi-exclamation-triangle"></i> No se puede eliminar
+                    {% else %}
+                    <i class="bi bi-trash"></i> Confirmar eliminación
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                
+                {% if tiene_cuotas %}
+                <!-- ⚠️ MENSAJE DE ADVERTENCIA -->
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-exclamation-triangle-fill"></i> Esta factura tiene cuotas asociadas</h5>
+                    <p>La factura <strong>#{{ object.id }}</strong> tiene cuotas registradas y no puede ser eliminada directamente.</p>
+                    
+                    {% if tiene_cuotas_ventas %}
+                    <p><span class="badge bg-info">Ventas</span> Tiene cuotas de ventas asociadas.</p>
+                    {% endif %}
+                    
+                    {% if tiene_cuotas_compras %}
+                    <p><span class="badge bg-info">Compras</span> Tiene cuotas de compras asociadas.</p>
+                    {% endif %}
+                    
+                    <hr>
+                    <p class="mb-0"><strong>Acción a realizar:</strong> La factura será <strong>DESACTIVADA</strong> en lugar de eliminada.</p>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>¿Qué significa desactivar?</strong><br>
+                    La factura dejará de aparecer en las listas activas, pero se mantendrá en el sistema para preservar el historial de cuotas y pagos.
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-toggle-off"></i> Desactivar Factura
+                        </button>
+                        <a href="{% url 'billing:invoice_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+                
+                {% else %}
+                <!-- ✅ MENSAJE NORMAL DE ELIMINACIÓN -->
+                <div class="alert alert-danger">
+                    <h5><i class="bi bi-exclamation-circle"></i> ¿Estás seguro?</h5>
+                    <p>Estás a punto de eliminar la factura <strong>#{{ object.id }}</strong></p>
+                    <p><strong>Cliente:</strong> {{ object.customer.full_name }}</p>
+                    <p><strong>Total:</strong> ${{ object.total }}</p>
+                    <p class="text-muted small">Esta acción no se puede deshacer.</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Sí, Eliminar
+                        </button>
+                        <a href="{% url 'billing:invoice_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

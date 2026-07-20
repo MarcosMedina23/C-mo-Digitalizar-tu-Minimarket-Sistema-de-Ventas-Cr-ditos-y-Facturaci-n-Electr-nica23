@@ -1,0 +1,42 @@
+{% extends 'billing/base.html' %}
+{% block title %}Pago Cancelado{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-warning">
+            <div class="card-header bg-warning text-dark text-center">
+                <i class="bi bi-x-circle" style="font-size: 48px;"></i>
+                <h4 class="mt-2">Pago Cancelado</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-warning">
+                    <p><strong>Has cancelado el proceso de pago.</strong></p>
+                    <p>No se ha realizado ningún cargo a tu cuenta.</p>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body text-start">
+                        <h6>Información de la Factura</h6>
+                        <hr>
+                        <p><strong>Factura #:</strong> {{ invoice.id }}</p>
+                        <p><strong>Saldo Pendiente:</strong> ${{ invoice.saldo }}</p>
+                        <p><strong>Estado:</strong> 
+                            <span class="badge bg-danger">{{ invoice.get_estado_display }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'billing:invoice_detail' invoice.id %}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> Ver Factura
+                    </a>
+                    <a href="{% url 'billing:home' %}" class="btn btn-secondary">
+                        <i class="bi bi-house"></i> Ir al Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

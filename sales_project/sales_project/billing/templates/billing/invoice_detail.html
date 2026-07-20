@@ -1,0 +1,89 @@
+{% extends 'billing/base.html' %}
+{% block title %}Factura #{{ invoice.id }} - MINIMARKET MURCIÉLAGO S.A.{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header" style="background: #1a237e; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+        <h4 class="mb-0" style="color: #fff;">
+            <i class="bi bi-receipt me-2"></i> Factura #{{ invoice.id }}
+        </h4>
+        <span class="badge fs-6" style="background: #f59e0b; color: #1a1a2e; padding: 8px 16px;">
+            ${{ invoice.total }}
+        </span>
+    </div>
+    <div class="card-body">
+
+        <!-- Datos del cliente y fecha -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Cliente:</strong> {{ invoice.customer.full_name }}</p>
+                <p class="mb-1"><strong>CI / RUC:</strong> {{ invoice.customer.dni }}</p>
+                {% if invoice.customer.email %}
+                <p class="mb-1"><strong>Email:</strong> {{ invoice.customer.email }}</p>
+                {% endif %}
+                {% if invoice.customer.phone %}
+                <p class="mb-1"><strong>Teléfono:</strong> {{ invoice.customer.phone }}</p>
+                {% endif %}
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-1"><strong>Fecha:</strong> {{ invoice.invoice_date|date:"d/m/Y H:i" }}</p>
+                <p class="mb-1"><strong>Factura #:</strong> {{ invoice.id }}</p>
+            </div>
+        </div>
+
+        <!-- Tabla de detalles -->
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead style="background: #1a237e; color: #fff;">
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Precio Unitario</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detail in invoice.details.all %}
+                    <tr>
+                        <td>{{ detail.product.name }}</td>
+                        <td class="text-center">{{ detail.quantity }}</td>
+                        <td class="text-end">${{ detail.unit_price }}</td>
+                        <td class="text-end">${{ detail.subtotal }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted">No hay detalles disponibles.</td></tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Subtotal:</td>
+                        <td class="text-end">${{ invoice.subtotal }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">IVA (15%):</td>
+                        <td class="text-end">${{ invoice.tax }}</td>
+                    </tr>
+                    <tr style="background: #fef3c7; font-weight: bold;">
+                        <td colspan="3" class="text-end fs-5">TOTAL:</td>
+                        <td class="text-end fs-5" style="color: #1a237e;">${{ invoice.total }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Botones -->
+        <div class="mt-3 d-flex flex-wrap gap-2">
+            <a href="{% url 'billing:invoice_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Volver a la lista
+            </a>
+            <a href="{% url 'billing:invoice_pdf' invoice.pk %}" target="_blank" class="btn btn-primary">
+                <i class="bi bi-printer-fill me-1"></i> Imprimir / PDF
+            </a>
+            <a href="{% url 'billing:invoice_delete' invoice.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i> Eliminar
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

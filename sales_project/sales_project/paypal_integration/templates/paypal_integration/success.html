@@ -1,0 +1,45 @@
+{% extends 'billing/base.html' %}
+{% block title %}Pago Exitoso{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-success">
+            <div class="card-header bg-success text-white text-center">
+                <i class="bi bi-check-circle" style="font-size: 48px;"></i>
+                <h4 class="mt-2">¡Pago Completado Exitosamente!</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="alert alert-success">
+                    <p><strong>Tu pago ha sido procesado correctamente.</strong></p>
+                    <p>Hemos registrado tu pago y actualizado el estado de tu factura.</p>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body text-start">
+                        <h6>Detalles del Pago</h6>
+                        <hr>
+                        <p><strong>Factura #:</strong> {{ invoice.id }}</p>
+                        <p><strong>Monto Pagado:</strong> ${{ monto_pagado|default:invoice.total }}</p>
+                        <p><strong>Saldo Restante:</strong> ${{ invoice.saldo }}</p>
+                        <p><strong>Estado:</strong> 
+                            <span class="badge {% if invoice.estado == 'PAGADA' %}bg-success{% else %}bg-warning{% endif %}">
+                                {{ invoice.get_estado_display }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'billing:invoice_detail' invoice.id %}" class="btn btn-primary">
+                        <i class="bi bi-eye"></i> Ver Factura
+                    </a>
+                    <a href="{% url 'billing:home' %}" class="btn btn-secondary">
+                        <i class="bi bi-house"></i> Ir al Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

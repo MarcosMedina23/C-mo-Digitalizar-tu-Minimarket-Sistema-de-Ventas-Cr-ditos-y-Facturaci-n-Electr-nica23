@@ -1,0 +1,94 @@
+{% extends 'billing/base.html' %}
+{% block title %}Reporte de Costos{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Reporte de Costos por Producto</h2>
+        <p class="text-muted mb-0">Costo promedio de compra calculado con <code>Avg('unit_cost')</code></p>
+    </div>
+    <a href="{% url 'purchasing:purchase_list' %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<!-- Tarjetas de totales globales -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Costo Promedio Global</div>
+                <div class="fs-3 fw-bold text-primary">
+                    ${{ totals.grand_avg|floatformat:2|default:"0.00" }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Total Invertido</div>
+                <div class="fs-3 fw-bold text-success">
+                    ${{ totals.grand_total|floatformat:2|default:"0.00" }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small mb-1">Unidades Compradas</div>
+                <div class="fs-3 fw-bold text-warning">
+                    {{ totals.grand_qty|default:"0" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de reporte -->
+<div class="card">
+    <div class="card-header">
+        <strong>Detalle por Producto</strong>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Marca</th>
+                    <th class="text-end">Costo Promedio</th>
+                    <th class="text-end">Uds. Compradas</th>
+                    <th class="text-end">Total Invertido</th>
+                    <th class="text-center">N° Compras</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in report %}
+                <tr>
+                    <td><strong>{{ row.product__name }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ row.product__brand__name }}</span></td>
+                    <td class="text-end text-primary fw-semibold">
+                        ${{ row.avg_cost|floatformat:2 }}
+                    </td>
+                    <td class="text-end">{{ row.total_quantity }}</td>
+                    <td class="text-end text-success fw-semibold">
+                        ${{ row.total_spent|floatformat:2 }}
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-primary rounded-pill">{{ row.purchase_count }}</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        No hay datos de compras para mostrar.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

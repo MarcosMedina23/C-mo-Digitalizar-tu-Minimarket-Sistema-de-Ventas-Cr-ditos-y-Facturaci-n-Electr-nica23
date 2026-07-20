@@ -1,0 +1,177 @@
+{% extends 'billing/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">{{ title }}</h4>
+    </div>
+    <div class="card-body">
+        <form method="post" id="purchaseForm">
+            {% csrf_token %}
+            
+            <!-- Proveedor -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Proveedor</label>
+                {{ form.supplier }}
+                {% for error in form.supplier.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Número de Factura -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">N° Factura Proveedor</label>
+                {{ form.document_number }}
+                {% for error in form.document_number.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Tipo de Pago -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Tipo de Pago</label>
+                {{ form.tipo_pago }}
+                {% for error in form.tipo_pago.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Número de Cuotas -->
+            <div class="mb-3" id="cuotasDiv" style="display:none;">
+                <label class="form-label fw-bold">Número de Cuotas</label>
+                {{ form.numero_cuotas }}
+                <small class="text-muted">Las cuotas se generarán mensualmente</small>
+                {% for error in form.numero_cuotas.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Productos -->
+            <div class="mt-4">
+                <h5>Productos</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="productTable">
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Producto</th>
+                                <th style="width:100px">Cantidad</th>
+                                <th style="width:140px">Costo Unitario</th>
+                                <th style="width:50px">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productRows">
+                            <tr>
+                                <td>
+                                    <select name="product_ids[]" class="form-select product-select">
+                                        <option value="">-- Seleccionar --</option>
+                                        {% for p in products %}
+                                        <option value="{{ p.id }}" data-price="{{ p.unit_price }}">
+                                            {{ p.name }} - ${{ p.unit_price }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td><input type="number" name="quantities[]" class="form-control quantity" value="1" min="1"></td>
+                                <td><input type="number" name="costs[]" class="form-control cost" step="0.01" min="0" value=""></td>
+                                <td><button type="button" class="btn btn-danger btn-sm remove-row">×</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="addRow">
+                    <i class="bi bi-plus"></i> Agregar Producto
+                </button>
+            </div>
+            
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Guardar Compra
+                </button>
+                <a href="{% url 'creditos_compras:purchase_list' %}" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tipoPago = document.getElementById('id_tipo_pago');
+    const cuotasDiv = document.getElementById('cuotasDiv');
+    const productRows = document.getElementById('productRows');
+    const addBtn = document.getElementById('addRow');
+    
+    // Toggle cuotas
+    function toggleCuotas() {
+        if (tipoPago.value === 'CREDITO') {
+            cuotasDiv.style.display = 'block';
+        } else {
+            cuotasDiv.style.display = 'none';
+        }
+    }
+    tipoPago.addEventListener('change', toggleCuotas);
+    toggleCuotas();
+    
+    // Agregar fila de producto
+    addBtn.addEventListener('click', function() {
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = 
+            '<td>' +
+                '<select name="product_ids[]" class="form-select product-select">' +
+                    '<option value="">-- Seleccionar --</option>' +
+                    '{% for p in products %}' +
+                    '<option value="{{ p.id }}" data-price="{{ p.unit_price }}">' +
+                        '{{ p.name }} - ${{ p.unit_price }}' +
+                    '</option>' +
+                    '{% endfor %}' +
+                '</select>' +
+            '</td>' +
+            '<td><input type="number" name="quantities[]" class="form-control quantity" value="1" min="1"></td>' +
+            '<td><input type="number" name="costs[]" class="form-control cost" step="0.01" min="0" value=""></td>' +
+            '<td><button type="button" class="btn btn-danger btn-sm remove-row">×</button></td>';
+        productRows.appendChild(newRow);
+    });
+    
+    // Eliminar fila de producto
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-row')) {
+            const row = e.target.closest('tr');
+            if (productRows.children.length > 1) {
+                row.remove();
+            } else {
+                alert('Debe haber al menos un producto.');
+            }
+        }
+    });
+    
+    // Auto-completar costo al seleccionar producto
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('product-select')) {
+            const row = e.target.closest('tr');
+            const costInput = row.querySelector('.cost');
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            if (selectedOption && selectedOption.dataset.price) {
+                costInput.value = selectedOption.dataset.price;
+            }
+        }
+    });
+    
+    // ⚠️ VALIDACIÓN ANTES DE ENVIAR
+    document.getElementById('purchaseForm').addEventListener('submit', function(e) {
+        const selects = document.querySelectorAll('select[name="product_ids[]"]');
+        let hasProduct = false;
+        selects.forEach(function(select) {
+            if (select.value) {
+                hasProduct = true;
+            }
+        });
+        if (!hasProduct) {
+            e.preventDefault();
+            alert('Debe seleccionar al menos un producto.');
+        }
+    });
+});
+</script>
+{% endblock %}

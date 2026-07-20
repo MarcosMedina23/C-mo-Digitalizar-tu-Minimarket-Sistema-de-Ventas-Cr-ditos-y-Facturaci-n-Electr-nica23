@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factura #{{ invoice.id }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; padding: 20px; color: #1a1a2e; }
+        .container { max-width: 700px; margin: 0 auto; background: #ffffff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.12); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #0C1427 0%, #1a237e 100%); padding: 35px 40px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; }
+        .header .logo h1 { font-size: 24px; font-weight: 700; margin: 0; }
+        .header .logo p { font-size: 13px; opacity: 0.8; margin: 4px 0 0; }
+        .invoice-number { text-align: right; }
+        .invoice-number .label { font-size: 12px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+        .invoice-number .number { font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+        .invoice-number .date { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        .info { padding: 25px 40px; background: #f8fafc; display: flex; justify-content: space-between; border-bottom: 2px solid #e5e7eb; flex-wrap: wrap; gap: 10px; }
+        .info .item { flex: 1; min-width: 140px; }
+        .info .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7280; }
+        .info .value { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .info .value-small { font-size: 13px; color: #6b7280; margin-top: 2px; }
+        .status-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+        .status-pagada { background: #dcfce7; color: #166534; }
+        .status-pendiente { background: #fef3c7; color: #92400e; }
+        .status-contado { background: #dbeafe; color: #1e40af; }
+        .details { padding: 30px 40px; }
+        .details h2 { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: #1a1a2e; }
+        table { width: 100%; border-collapse: collapse; }
+        table th { background: #f1f4f9; padding: 12px 16px; text-align: left; font-size: 12px; text-transform: uppercase; font-weight: 600; color: #374151; border-bottom: 2px solid #e5e7eb; }
+        table td { padding: 12px 16px; border-bottom: 1px solid #f1f4f9; font-size: 14px; }
+        table td:last-child, table th:last-child { text-align: right; }
+        table td:first-child, table th:first-child { text-align: left; }
+        .totals { padding: 20px 40px; border-top: 2px solid #e5e7eb; background: #fafbfc; }
+        .totals table { max-width: 350px; margin-left: auto; }
+        .totals td { padding: 6px 12px; font-size: 14px; }
+        .totals .label { color: #6b7280; }
+        .totals .value { text-align: right; font-weight: 500; }
+        .totals .total-row td { font-size: 20px; font-weight: 700; padding-top: 12px; border-top: 2px solid #1a237e; }
+        .totals .total-row .value { color: #1a237e; }
+        .totals .saldo-row td { color: #dc2626; font-weight: 700; }
+        .footer { padding: 20px 40px; background: #0C1427; color: #ffffff; text-align: center; font-size: 13px; opacity: 0.9; line-height: 1.6; }
+        .footer p { margin: 4px 0; }
+        .footer .small { font-size: 12px; opacity: 0.7; margin-top: 8px; }
+        .no-productos { text-align: center; color: #6b7280; padding: 24px; }
+        @media (max-width: 600px) {
+            .header { flex-direction: column; text-align: center; padding: 25px 20px; }
+            .invoice-number { text-align: center; margin-top: 12px; }
+            .info { flex-direction: column; padding: 20px; }
+            .info .item { text-align: center; }
+            .details { padding: 20px; }
+            .totals { padding: 16px 20px; }
+            .totals table { max-width: 100%; }
+            .footer { padding: 20px; }
+            table th, table td { padding: 8px 10px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="header">
+        <div class="logo">
+            <h1>🛒 Minimarket Murciélago</h1>
+            <p>S.A. - RUC: 1234567890001</p>
+        </div>
+        <div class="invoice-number">
+            <div class="label">Factura de Venta</div>
+            <div class="number">#{{ invoice.id }}</div>
+            <div class="date">{{ invoice.invoice_date|date:"d/m/Y H:i" }}</div>
+        </div>
+    </div>
+    
+    <div class="info">
+        <div class="item">
+            <div class="label">Cliente</div>
+            <div class="value">{{ customer.full_name }}</div>
+            <div class="value-small">CI/RUC: {{ customer.dni }}</div>
+        </div>
+        <div class="item">
+            <div class="label">Contacto</div>
+            <div class="value">{{ customer.email }}</div>
+            <div class="value-small">{{ customer.phone|default:"Sin teléfono" }}</div>
+        </div>
+        <div class="item">
+            <div class="label">Estado</div>
+            <div>
+                <span class="status-badge {% if estado == 'PAGADA' %}status-pagada{% else %}status-pendiente{% endif %}">
+                    {{ estado }}
+                </span>
+                <span class="status-badge {% if tipo_pago == 'Contado' %}status-contado{% else %}status-pendiente{% endif %}">
+                    {{ tipo_pago }}
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="details">
+        <h2>📋 Detalle de la Factura</h2>
+        
+        {% if detalles %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th style="text-align:center;">Cantidad</th>
+                    <th style="text-align:right;">Precio Unit.</th>
+                    <th style="text-align:right;">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detail in detalles %}
+                <tr>
+                    <td><strong>{{ detail.product.name }}</strong></td>
+                    <td style="text-align:center;">{{ detail.quantity }}</td>
+                    <td style="text-align:right;">${{ detail.unit_price|floatformat:2 }}</td>
+                    <td style="text-align:right;">${{ detail.subtotal|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-productos">
+            ⚠️ No hay productos en esta factura.
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="totals">
+        <table>
+            <tr>
+                <td class="label">Subtotal</td>
+                <td class="value">${{ invoice.subtotal|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td class="label">IVA (15%)</td>
+                <td class="value">${{ invoice.tax|floatformat:2 }}</td>
+            </tr>
+            <tr class="total-row">
+                <td>TOTAL</td>
+                <td class="value">${{ invoice.total|floatformat:2 }}</td>
+            </tr>
+            {% if tipo_pago == 'Crédito' %}
+            <tr class="saldo-row">
+                <td>Saldo Pendiente</td>
+                <td>${{ invoice.saldo|floatformat:2 }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+    
+    <div class="footer">
+        <p><strong>Minimarket Murciélago S.A.</strong></p>
+        <p>📞 (02) 1234-5678 | ✉️ ventas@minimarket.com</p>
+        <p>📍 Av. Principal #123, Quito - Ecuador</p>
+        <p class="small">
+            Este documento es un comprobante válido.<br>
+            Generado el {{ invoice.invoice_date|date:"d/m/Y H:i" }}
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>

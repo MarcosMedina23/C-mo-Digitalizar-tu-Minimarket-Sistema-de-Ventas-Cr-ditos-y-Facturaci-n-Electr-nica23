@@ -1,0 +1,20 @@
+{% extends 'billing/base.html' %}
+{% block title %}Eliminar Marca{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card delete-card shadow-sm">
+            <div class="card-header bg-white text-dark border-bottom" style="border-color: #DC2626;"><h4>Confirma para eliminar</h4></div>
+            <div class="card-body">
+                <p>¿Estás seguro de que quieres eliminar?</p>
+                <p><strong>{{ object }}</strong></p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+                    <a href="{% url 'billing:brand_list' %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'billing/base.html' %}
+{% block title %}Compras - Créditos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Compras con Crédito</h2>
+    <a href="{% url 'creditos_compras:purchase_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Nueva Compra
+    </a>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Tipo de Pago</label>
+                <select name="tipo_pago" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="CONTADO" {% if tipo_pago == 'CONTADO' %}selected{% endif %}>Contado</option>
+                    <option value="CREDITO" {% if tipo_pago == 'CREDITO' %}selected{% endif %}>Crédito</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="PENDIENTE" {% if estado == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
+                    <option value="PAGADA" {% if estado == 'PAGADA' %}selected{% endif %}>Pagada</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-striped mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Proveedor</th>
+                    <th>N° Factura</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Saldo</th>
+                    <th>Tipo Pago</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for compra in purchases %}
+                <tr>
+                    <td>{{ compra.id }}</td>
+                    <td>{{ compra.supplier }}</td>
+                    <td><span class="badge bg-secondary">{{ compra.document_number }}</span></td>
+                    <td>{{ compra.purchase_date|date:"d/m/Y" }}</td>
+                    <td>${{ compra.total }}</td>
+                    <td>${{ compra.saldo }}</td>
+                    <td>
+                        <span class="badge {% if compra.tipo_pago == 'CONTADO' %}bg-success{% else %}bg-warning{% endif %}">
+                            {{ compra.get_tipo_pago_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if compra.estado == 'PAGADA' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ compra.get_estado_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'creditos_compras:purchase_detail' compra.pk %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-eye"></i> Ver
+                        </a>
+                        {% if compra.tipo_pago == 'CREDITO' and compra.estado == 'PENDIENTE' %}
+                        <a href="{% url 'creditos_compras:cuotas_list' compra.pk %}" class="btn btn-sm btn-info">
+                            <i class="bi bi-list"></i> Cuotas
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center py-4 text-muted">
+                        No hay compras registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'billing/base.html' %}
+{% block title %}Compra #{{ purchase.id }}{% endblock %}
+{% block content %}
+
+<style>
+@media print {
+    nav, .sidebar, header, footer,
+    .btn, .no-print { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; }
+    body { margin: 0; }
+}
+</style>
+
+<div class="card shadow mb-4" id="printArea">
+    <div class="card-header bg-white text-dark border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--primary);">
+        <h4 class="mb-0">Compra #{{ purchase.id }}</h4>
+        <span class="badge fs-6" style="background:#F48FB1;">${{ purchase.total }}</span>
+    </div>
+    <div class="card-body">
+
+        <!-- Datos del proveedor y fecha -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Proveedor:</strong> {{ purchase.supplier }}</p>
+                <p class="mb-1"><strong>N° Factura:</strong> {{ purchase.document_number }}</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="mb-1"><strong>Fecha:</strong> {{ purchase.purchase_date|date:"d/m/Y H:i" }}</p>
+                <p class="mb-1"><strong>Compra #:</strong> {{ purchase.id }}</p>
+            </div>
+        </div>
+
+        <!-- Tabla de detalles -->
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Producto</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-end">Costo Unitario</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detail in purchase.details.all %}
+                <tr>
+                    <td>{{ detail.product.name }}</td>
+                    <td class="text-center">{{ detail.quantity }}</td>
+                    <td class="text-end">${{ detail.unit_cost }}</td>
+                    <td class="text-end">${{ detail.subtotal }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted">No hay detalles.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">Subtotal:</td>
+                    <td class="text-end">${{ purchase.subtotal }}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">IVA (15%):</td>
+                    <td class="text-end">${{ purchase.tax }}</td>
+                </tr>
+                <tr class="table-warning">
+                    <td colspan="3" class="text-end fw-bold fs-5">TOTAL:</td>
+                    <td class="text-end fw-bold fs-5">${{ purchase.total }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="mt-3 no-print">
+            <a href="{% url 'purchasing:purchase_list' %}" class="btn btn-secondary">← Volver a la lista</a>
+            <a href="{% url 'purchasing:purchase_pdf' purchase.pk %}" target="_blank" class="btn btn-primary ms-2">
+                <i class="bi bi-file-earmark-pdf-fill"></i> Imprimir Factura
+            </a>
+            <a href="{% url 'purchasing:purchase_delete' purchase.pk %}" class="btn btn-danger ms-2">Eliminar</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

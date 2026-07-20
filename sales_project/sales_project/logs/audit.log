@@ -1,0 +1,5 @@
+INFO 2026-07-13 00:14:58,212 decorators 22796 22664 [AUDIT] 2026-07-13 05:14:58 | User: admin | Action: LIST_PRODUCTS | Method: GET | Path: /products/ | IP: 127.0.0.1
+INFO 2026-07-13 00:15:05,179 decorators 22796 22664 [AUDIT] 2026-07-13 05:15:05 | User: admin | Action: CREATE_PURCHASE_CREDITO | Method: GET | Path: /creditos-compras/create/ | IP: 127.0.0.1
+INFO 2026-07-13 00:18:16,037 decorators 22796 22664 [AUDIT] 2026-07-13 05:18:16 | User: admin | Action: CREATE_PURCHASE_CREDITO | Method: GET | Path: /creditos-compras/create/ | IP: 127.0.0.1
+INFO 2026-07-13 00:18:18,468 decorators 22796 22664 [AUDIT] 2026-07-13 05:18:18 | User: admin | Action: CREATE_INVOICE_CREDITO | Method: GET | Path: /creditos-ventas/create/ | IP: 127.0.0.1
+INFO 2026-07-13 00:18:41,627 decorators 22796 22664 [AUDIT] 2026-07-13 05:18:41 | User: admin | Action: CREATE_INVOICE_CREDITO | Method: POST | Path: /creditos-ventas/create/ | IP: 127.0.0.1
